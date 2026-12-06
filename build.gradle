@@ -1,0 +1,77 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'cool.houge'
+version = '0.1.0-SNAPSHOT'
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 27
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.locale = 'zh_CN'
+    options.encoding = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    api 'org.sqids:sqids:0.1.0'
+    api 'com.google.guava:guava:33.8.0-jre'
+    api 'org.apache.logging.log4j:log4j-api:2.26.1'
+    compileOnly 'org.projectlombok:lombok:1.18.48'
+    annotationProcessor 'org.projectlombok:lombok:1.18.48'
+    compileOnly 'io.helidon.webserver:helidon-webserver:27.0.2'
+    compileOnly 'io.ebean:ebean-api:19.6.0'
+    compileOnly 'io.ebean:ebean-querybean:19.6.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+    testImplementation 'io.helidon.webserver:helidon-webserver:27.0.2'
+    testImplementation 'io.ebean:ebean-api:19.6.0'
+    testImplementation 'io.ebean:ebean-querybean:19.6.0'
+    testImplementation 'org.mockito:mockito-core:5.20.0'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        lang(MavenPublication) {
+            from components.java
+            pom.withXml {
+                def dependencies = asNode().dependencies[0]
+                def helidon = dependencies.appendNode('dependency')
+                helidon.appendNode('groupId', 'io.helidon.webserver')
+                helidon.appendNode('artifactId', 'helidon-webserver')
+                helidon.appendNode('version', '27.0.2')
+                helidon.appendNode('optional', 'true')
+
+                def ebean = dependencies.appendNode('dependency')
+                ebean.appendNode('groupId', 'io.ebean')
+                ebean.appendNode('artifactId', 'ebean-api')
+                ebean.appendNode('version', '19.6.0')
+                ebean.appendNode('optional', 'true')
+
+                def querybean = dependencies.appendNode('dependency')
+                querybean.appendNode('groupId', 'io.ebean')
+                querybean.appendNode('artifactId', 'ebean-querybean')
+                querybean.appendNode('version', '19.6.0')
+                querybean.appendNode('optional', 'true')
+            }
+        }
+    }
+}

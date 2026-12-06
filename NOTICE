@@ -1,0 +1,6 @@
+Base58 implementation adapted from bitcoinj:
+https://github.com/bitcoinj/bitcoinj/blob/master/base/src/main/java/org/bitcoinj/base/Base58.java
+Copyright 2011 Google Inc.
+Copyright 2018 Andreas Schildbach
+Licensed under the Apache License, Version 2.0.
+The package declaration, utility class declaration, and documentation were adapted for Houge Lang.
