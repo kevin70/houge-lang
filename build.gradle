@@ -1,15 +1,11 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
+    id 'pl.allegro.tech.build.axion-release' version '1.21.5'
 }
 
 group = 'cool.houge'
-version = '0.1.0-SNAPSHOT'
-
-java {
-    withSourcesJar()
-    withJavadocJar()
-}
+version = scmVersion.version
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 27
@@ -21,6 +17,12 @@ tasks.withType(Javadoc).configureEach {
     options.encoding = 'UTF-8'
     options.docEncoding = 'UTF-8'
     options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+tasks.named('jar', Jar) {
+    from(project.files(project.file('LICENSE'), project.file('NOTICE'))) {
+        into 'META-INF'
+    }
 }
 
 repositories {
@@ -48,30 +50,56 @@ test {
     useJUnitPlatform()
 }
 
-publishing {
-    publications {
-        lang(MavenPublication) {
-            from components.java
-            pom.withXml {
-                def dependencies = asNode().dependencies[0]
-                def helidon = dependencies.appendNode('dependency')
-                helidon.appendNode('groupId', 'io.helidon.webserver')
-                helidon.appendNode('artifactId', 'helidon-webserver')
-                helidon.appendNode('version', '27.0.2')
-                helidon.appendNode('optional', 'true')
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
 
-                def ebean = dependencies.appendNode('dependency')
-                ebean.appendNode('groupId', 'io.ebean')
-                ebean.appendNode('artifactId', 'ebean-api')
-                ebean.appendNode('version', '19.6.0')
-                ebean.appendNode('optional', 'true')
-
-                def querybean = dependencies.appendNode('dependency')
-                querybean.appendNode('groupId', 'io.ebean')
-                querybean.appendNode('artifactId', 'ebean-querybean')
-                querybean.appendNode('version', '19.6.0')
-                querybean.appendNode('optional', 'true')
+    pom {
+        name = 'Houge Lang'
+        description = 'Reusable Java types and utilities for Houge applications.'
+        url = 'https://github.com/kevin70/houge-lang'
+        licenses {
+            license {
+                name = 'The Apache License, Version 2.0'
+                url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
             }
+        }
+        developers {
+            developer {
+                id = 'kevin70'
+                name = 'kevin70'
+                url = 'https://github.com/kevin70'
+            }
+        }
+        scm {
+            url = 'https://github.com/kevin70/houge-lang'
+            connection = 'scm:git:https://github.com/kevin70/houge-lang.git'
+            developerConnection = 'scm:git:ssh://git@github.com/kevin70/houge-lang.git'
+        }
+    }
+}
+
+publishing {
+    publications.withType(MavenPublication).configureEach {
+        pom.withXml {
+            def dependencies = asNode().dependencies[0]
+            def helidon = dependencies.appendNode('dependency')
+            helidon.appendNode('groupId', 'io.helidon.webserver')
+            helidon.appendNode('artifactId', 'helidon-webserver')
+            helidon.appendNode('version', '27.0.2')
+            helidon.appendNode('optional', 'true')
+
+            def ebean = dependencies.appendNode('dependency')
+            ebean.appendNode('groupId', 'io.ebean')
+            ebean.appendNode('artifactId', 'ebean-api')
+            ebean.appendNode('version', '19.6.0')
+            ebean.appendNode('optional', 'true')
+
+            def querybean = dependencies.appendNode('dependency')
+            querybean.appendNode('groupId', 'io.ebean')
+            querybean.appendNode('artifactId', 'ebean-querybean')
+            querybean.appendNode('version', '19.6.0')
+            querybean.appendNode('optional', 'true')
         }
     }
 }
