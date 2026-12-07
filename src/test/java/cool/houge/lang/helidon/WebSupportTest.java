@@ -8,6 +8,7 @@ import cool.houge.lang.error.BizCodes;
 import cool.houge.lang.time.DateRange;
 import cool.houge.lang.time.LocalDateRange;
 import io.helidon.common.parameters.Parameters;
+import io.helidon.common.uri.UriInfo;
 import io.helidon.common.uri.UriQuery;
 import io.helidon.http.RoutedPath;
 import io.helidon.webserver.http.ServerRequest;
@@ -17,6 +18,14 @@ import org.junit.jupiter.api.Test;
 
 class WebSupportTest {
     private final WebSupport web = new WebSupport() {};
+
+    @Test
+    void requestBaseUrlOmitsDefaultPortsAndRequestPath() {
+        assertEquals("http://example.com", baseUrl("http", "example.com", 80, false));
+        assertEquals("https://example.com", baseUrl("https", "example.com", 443, true));
+        assertEquals("http://example.com:8080", baseUrl("http", "example.com", 8080, false));
+        assertEquals("https://example.com:8443", baseUrl("https", "example.com", 8443, true));
+    }
 
     @Test
     void pageAndSortUseQueryParameters() {
@@ -141,6 +150,17 @@ class WebSupportTest {
         ServerRequest request = mock(ServerRequest.class);
         when(request.query()).thenReturn(UriQuery.create(query));
         return request;
+    }
+
+    private String baseUrl(String scheme, String host, int port, boolean secure) {
+        ServerRequest request = mock(ServerRequest.class);
+        UriInfo uri = mock(UriInfo.class);
+        when(request.requestedUri()).thenReturn(uri);
+        when(request.isSecure()).thenReturn(secure);
+        when(uri.scheme()).thenReturn(scheme);
+        when(uri.host()).thenReturn(host);
+        when(uri.port()).thenReturn(port);
+        return web.requestBaseUrl(request);
     }
 
     private static void assertInvalid(String name, Runnable action) {

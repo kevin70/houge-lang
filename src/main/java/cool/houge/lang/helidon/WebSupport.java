@@ -45,6 +45,23 @@ public interface WebSupport {
         return query.contains("sort") ? Sort.of(query.all("sort")) : Sort.unsorted();
     }
 
+    /// 从请求中提取基准 URL（scheme、host 及非默认端口）。
+    ///
+    /// HTTP 的 80 端口与 HTTPS 的 443 端口不追加到 URL；
+    /// 返回值不包含路径、查询参数或片段。
+    ///
+    /// @param request Helidon 请求
+    /// @return 请求的基准 URL
+    default String requestBaseUrl(ServerRequest request) {
+        var uri = request.requestedUri();
+        var builder = new StringBuilder(64).append(uri.scheme()).append("://").append(uri.host());
+        var port = uri.port();
+        if (request.isSecure() ? port != 443 : port != 80) {
+            builder.append(':').append(port);
+        }
+        return builder.toString();
+    }
+
     /// 使用默认参数名 `start_date` 和 `end_date` 解析日期范围。
     ///
     /// @param request Helidon 请求
